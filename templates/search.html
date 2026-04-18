@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="search-page">
+  <div class="container">
+
+    <!-- Search Header -->
+    <div class="search-header fade-in">
+      <div class="section-label">🔍 Search</div>
+      {% if query %}
+        <h1 class="section-title">
+          Results for <span class="search-query">"{{ query }}"</span>
+        </h1>
+        <p style="color:var(--text-muted); margin-top:10px;">
+          {{ results | length }} result{{ 's' if results | length != 1 }} found
+        </p>
+      {% else %}
+        <h1 class="section-title">Search Posts</h1>
+        <p style="color:var(--text-muted); margin-top:10px;">Use the search bar in the top navigation to find posts.</p>
+      {% endif %}
+    </div>
+
+    <!-- Inline Search Bar -->
+    <form method="GET" action="{{ url_for('search') }}" style="margin-bottom:48px;">
+      <div style="display:flex; gap:12px; max-width:600px;">
+        <input type="text" class="form-control" name="q" value="{{ query }}"
+               placeholder="Search posts by title or content…" style="flex:1;" autofocus />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </div>
+    </form>
+
+    <!-- Results -->
+    {% if query %}
+      {% if results %}
+        <div class="search-list">
+          {% set emojis = ['📖','🚀','💡','🌍','🎨','💻','✨','🔥','🌟'] %}
+          {% for post in results %}
+            <div class="search-item">
+              <div class="search-item-image">
+                {% if post.cover_image %}
+                  <img src="{{ post.cover_image }}" alt="{{ post.title }}" loading="lazy" />
+                {% else %}
+                  {{ emojis[loop.index0 % 9] }}
+                {% endif %}
+              </div>
+              <div class="search-item-content">
+                {% if post.category %}
+                  <span class="category-badge" style="color:{{ post.category.color }}; border-color:{{ post.category.color }}40; background:{{ post.category.color }}10; margin-bottom:8px; display:inline-flex;">
+                    {{ post.category.name }}
+                  </span>
+                {% endif %}
+                <h3><a href="{{ url_for('post_detail', slug=post.slug) }}">{{ post.title }}</a></h3>
+                <p>{{ post.excerpt or (post.content | striptags | truncate(180)) }}</p>
+                <div class="post-meta" style="margin-top:12px;">
+                  <span class="post-meta-item">
+                    <a href="{{ url_for('profile', username=post.author.username) }}" style="color:var(--text-muted);">{{ post.author.username }}</a>
+                  </span>
+                  <span class="post-meta-item">{{ post.created_at.strftime('%b %d, %Y') }}</span>
+                  <span class="post-meta-item">{{ post.read_time }} min read</span>
+                  <span class="post-meta-item">👁 {{ post.views }}</span>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>No results for "{{ query }}"</h3>
+          <p>Try different keywords, or browse by category.</p>
+          <div class="category-pills" style="justify-content:center; margin-top:28px;">
+            {% for cat in categories %}
+              <a href="{{ url_for('category', slug=cat.slug) }}" class="category-pill">{{ cat.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

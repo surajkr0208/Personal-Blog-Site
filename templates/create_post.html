@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Write a Post{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<div class="editor-page">
+  <div class="editor-wrap container">
+    <div class="editor-topbar">
+      <h1>✏ New Post</h1>
+      <div class="editor-actions">
+        <span id="word-count" style="font-size:.8rem; color:var(--text-muted); align-self:center;">0 words</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="save-draft-btn">Save Draft</button>
+        <button type="button" class="btn btn-primary" id="publish-btn">Publish →</button>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('create_post') }}" id="post-form">
+      <input type="text" class="title-input" name="title" id="post-title"
+             placeholder="Your post title…" required autocomplete="off" />
+
+      <div class="editor-settings">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="category-select">Category</label>
+          <select class="form-control" name="category_id" id="category-select">
+            <option value="">— Select a category —</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="cover-image">Cover Image URL</label>
+          <input type="url" class="form-control" name="cover_image" id="cover-image"
+                 placeholder="https://example.com/image.jpg" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="excerpt">Excerpt <span style="color:var(--text-muted)">(optional, auto-generated if blank)</span></label>
+        <textarea class="form-control" name="excerpt" id="excerpt" rows="2"
+                  placeholder="A short summary of your post…"></textarea>
+      </div>
+
+      <!-- Quill Editor -->
+      <div class="quill-container">
+        <div id="quill-editor" style="min-height:400px;"></div>
+      </div>
+      <!-- Hidden input that holds the Quill HTML -->
+      <input type="hidden" name="content" id="content-hidden" />
+      <input type="hidden" name="status" id="status-hidden" value="draft" />
+
+      <!-- Invisible submit trigger -->
+      <button type="submit" id="form-submit" style="display:none;">Submit</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script>
+  window.addEventListener('load', function() {
+    try {
+      var quill = new Quill('#quill-editor', {
+        theme: 'snow',
+        placeholder: 'Start writing your story…',
+        modules: {
+          toolbar: [
+            [{ header: [2, 3, 4, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ color: [] }, { background: [] }],
+            ['blockquote', 'code-block'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            [{ indent: '-1' }, { indent: '+1' }],
+            ['link', 'image'],
+            ['clean'],
+          ],
+        },
+      });
+
+      // Word count
+      var wordCountEl = document.getElementById('word-count');
+      quill.on('text-change', function() {
+        var text = quill.getText().trim();
+        var words = text ? text.split(/\s+/).length : 0;
+        if (wordCountEl) wordCountEl.textContent = words + ' word' + (words !== 1 ? 's' : '');
+      });
+
+      function submitForm(status) {
+        var content = quill.root.innerHTML;
+        var textLen = quill.getText().trim().length;
+        if (!document.getElementById('post-title').value.trim()) {
+          alert('Please enter a title for your post.');
+          return;
+        }
+        if (status === 'published' && textLen < 10) {
+          alert('Please write some content before publishing.');
+          return;
+        }
+        document.getElementById('content-hidden').value = content;
+        document.getElementById('status-hidden').value = status;
+        document.getElementById('form-submit').click();
+      }
+
+      document.getElementById('save-draft-btn').addEventListener('click', function() { submitForm('draft'); });
+      document.getElementById('publish-btn').addEventListener('click', function() { submitForm('published'); });
+
+    } catch(err) {
+      console.error('Quill init failed:', err);
+      // Fallback: show a textarea instead
+      var container = document.getElementById('quill-editor');
+      if (container) {
+        var ta = document.createElement('textarea');
+        ta.style.cssText = 'width:100%;min-height:400px;padding:20px;background:transparent;color:var(--text-primary);border:none;outline:none;font-size:1rem;resize:vertical;font-family:Inter,sans-serif;';
+        ta.placeholder = 'Start writing your story…';
+        container.parentNode.replaceChild(ta, container);
+
+        document.getElementById('save-draft-btn').addEventListener('click', function() {
+          if (!document.getElementById('post-title').value.trim()) { alert('Please enter a title.'); return; }
+          document.getElementById('content-hidden').value = '<p>' + ta.value.replace(/\n/g,'</p><p>') + '</p>';
+          document.getElementById('status-hidden').value = 'draft';
+          document.getElementById('form-submit').click();
+        });
+        document.getElementById('publish-btn').addEventListener('click', function() {
+          if (!document.getElementById('post-title').value.trim()) { alert('Please enter a title.'); return; }
+          if (!ta.value.trim()) { alert('Please write some content.'); return; }
+          document.getElementById('content-hidden').value = '<p>' + ta.value.replace(/\n/g,'</p><p>') + '</p>';
+          document.getElementById('status-hidden').value = 'published';
+          document.getElementById('form-submit').click();
+        });
+      }
+    }
+  });
+</script>
+{% endblock %}

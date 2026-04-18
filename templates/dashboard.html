@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="dash-header fade-in">
+      <div class="section-label">⚙ Admin</div>
+      <h1>Dashboard</h1>
+      <p style="color:var(--text-muted); margin-top:8px;">
+        Welcome back, <strong style="color:var(--accent);">{{ current_user.username }}</strong>!
+        {% if current_user.is_admin %}<span class="status-badge published" style="margin-left:10px; vertical-align:middle;">Admin</span>{% endif %}
+      </p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value" data-count="{{ stats.total }}">{{ stats.total }}</div>
+        <div class="stat-label">Total Posts</div>
+      </div>
+      <div class="stat-card pub">
+        <div class="stat-icon">🚀</div>
+        <div class="stat-value" data-count="{{ stats.published }}">{{ stats.published }}</div>
+        <div class="stat-label">Published</div>
+      </div>
+      <div class="stat-card draft">
+        <div class="stat-icon">✏</div>
+        <div class="stat-value" data-count="{{ stats.drafts }}">{{ stats.drafts }}</div>
+        <div class="stat-label">Drafts</div>
+      </div>
+      <div class="stat-card views">
+        <div class="stat-icon">👁</div>
+        <div class="stat-value" data-count="{{ stats.views }}">{{ stats.views }}</div>
+        <div class="stat-label">Total Views</div>
+      </div>
+      <div class="stat-card comments">
+        <div class="stat-icon">💬</div>
+        <div class="stat-value" data-count="{{ stats.comments }}">{{ stats.comments }}</div>
+        <div class="stat-label">Comments</div>
+      </div>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="dash-table-wrap fade-in">
+      <div class="dash-table-header">
+        <h2>All Posts</h2>
+        <a href="{{ url_for('create_post') }}" class="btn btn-primary btn-sm">+ New Post</a>
+      </div>
+
+      {% if posts %}
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Category</th>
+                <th>Author</th>
+                <th>Views</th>
+                <th>Comments</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for post in posts %}
+                <tr>
+                  <td class="td-title">
+                    {% if post.status == 'published' %}
+                      <a href="{{ url_for('post_detail', slug=post.slug) }}" target="_blank">
+                        {{ post.title | truncate(55) }}
+                      </a>
+                    {% else %}
+                      <span style="color:var(--text-secondary);">{{ post.title | truncate(55) }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="status-badge {{ post.status }}">
+                      {% if post.status == 'published' %}✓ Published{% else %}✎ Draft{% endif %}
+                    </span>
+                  </td>
+                  <td>
+                    {% if post.category %}
+                      <span style="color:{{ post.category.color }}; font-size:.85rem;">{{ post.category.name }}</span>
+                    {% else %}
+                      <span style="color:var(--text-muted); font-size:.85rem;">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{{ url_for('profile', username=post.author.username) }}"
+                       style="color:var(--text-muted); font-size:.85rem;">@{{ post.author.username }}</a>
+                  </td>
+                  <td style="font-size:.85rem; color:var(--text-secondary);">
+                    {{ post.views }}
+                  </td>
+                  <td style="font-size:.85rem; color:var(--text-secondary);">
+                    {{ post.comment_count }}
+                  </td>
+                  <td style="font-size:.82rem; color:var(--text-muted); white-space:nowrap;">
+                    {{ post.created_at.strftime('%b %d, %Y') }}
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="{{ url_for('edit_post', slug=post.slug) }}" class="btn btn-ghost btn-sm">Edit</a>
+                      <form method="POST" action="{{ url_for('delete_post', slug=post.slug) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm"
+                                data-confirm="Delete '{{ post.title | truncate(40) }}'? This cannot be undone.">
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:60px 20px;">
+          <div class="empty-icon">✍</div>
+          <h3>No posts yet</h3>
+          <p>Start writing and your posts will appear here.</p>
+          <a href="{{ url_for('create_post') }}" class="btn btn-primary" style="margin-top:20px;">Write Your First Post</a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

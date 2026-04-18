@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block meta_description %}TheBlog is a personal blogging platform celebrating ideas, stories, and the joy of writing.{% endblock %}
+
+{% block content %}
+<div style="padding-top: 68px;">
+
+  <!-- ── About Hero ──────────────────────────────────────────── -->
+  <section style="position:relative; padding: 100px 20px 80px; text-align:center; overflow:hidden;">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div style="position:relative; z-index:1; max-width:720px; margin:0 auto;" class="fade-in">
+      <div class="hero-eyebrow" style="justify-content:center; width:fit-content; margin:0 auto 28px;">
+        <span class="dot"></span>About TheBlog
+      </div>
+      <h1 style="font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 20px;">
+        A Place for <span class="gradient-text">Ideas Worth Sharing</span>
+      </h1>
+      <p style="font-size:1.15rem; color:var(--text-secondary); line-height:1.8; margin-bottom:36px;">
+        TheBlog is an open platform for writers, thinkers, developers, travellers, and anyone with a
+        perspective worth reading. We believe the act of writing is one of the most valuable things
+        a person can practice.
+      </p>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start Writing Today</a>
+      {% else %}
+        <a href="{{ url_for('create_post') }}" class="btn btn-primary btn-lg">Write a Post</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="container">
+
+    <!-- ── Live Stats ──────────────────────────────────────────── -->
+    <section style="margin-bottom: 80px;">
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 700px; margin: 0 auto;">
+        <div class="stat-card total" style="text-align:center;">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" data-count="{{ total_posts }}">{{ total_posts }}</div>
+          <div class="stat-label">Articles Published</div>
+        </div>
+        <div class="stat-card pub" style="text-align:center;">
+          <div class="stat-icon">✍</div>
+          <div class="stat-value" data-count="{{ total_authors }}">{{ total_authors }}</div>
+          <div class="stat-label">Writers</div>
+        </div>
+        <div class="stat-card comments" style="text-align:center;">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value" data-count="{{ total_comments }}">{{ total_comments }}</div>
+          <div class="stat-label">Comments</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── What We Cover ──────────────────────────────────────── -->
+    <section style="margin-bottom: 80px;">
+      <div style="max-width: 840px; margin: 0 auto;">
+        <div class="section-label" style="text-align:center; margin-bottom:12px;">📚 What We Cover</div>
+        <h2 style="font-size: 2.2rem; text-align:center; margin-bottom: 48px;">Six Pillars of Curiosity</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+
+          <div class="card" style="padding: 24px; text-align:center;">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">💻</div>
+            <h3 style="font-size: 1.1rem; color: #00d4ff; margin-bottom: 10px;">Technology</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.6;">AI, software, gadgets, and the systems shaping our digital future.</p>
+          </div>
+
+          <div class="card" style="padding: 24px; text-align:center;">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">🌱</div>
+            <h3 style="font-size: 1.1rem; color: #7c3aed; margin-bottom: 10px;">Life</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.6;">Productivity, habits, mental models, and the art of living well.</p>
+          </div>
+
+          <div class="card" style="padding: 24px; text-align:center;">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">✈</div>
+            <h3 style="font-size: 1.1rem; color: #10b981; margin-bottom: 10px;">Travel</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.6;">Off-beat destinations, travel philosophy, and why movement changes you.</p>
+          </div>
+
+          <div class="card" style="padding: 24px; text-align:center;">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">🍜</div>
+            <h3 style="font-size: 1.1rem; color: #f59e0b; margin-bottom: 10px;">Food</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.6;">Cuisines, techniques, culture, and the stories behind what we eat.</p>
+          </div>
+
+          <div class="card" style="padding: 24px; text-align:center;">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">🎨</div>
+            <h3 style="font-size: 1.1rem; color: #ec4899; margin-bottom: 10px;">Design</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.6;">UI, UX, aesthetics, and the craft of making beautiful things.</p>
+          </div>
+
+          <div class="card" style="padding: 24px; text-align:center;">
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">⌨</div>
+            <h3 style="font-size: 1.1rem; color: #3b82f6; margin-bottom: 10px;">Coding</h3>
+            <p style="font-size: 0.875rem; color: var(--text-muted); line-height: 1.6;">Language deep dives, architecture, patterns, and engineering craft.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Our Philosophy ────────────────────────────────────── -->
+    <section style="margin-bottom: 80px; max-width: 720px; margin-left: auto; margin-right: auto;">
+      <div class="section-label" style="text-align:center; margin-bottom:12px;">💡 Philosophy</div>
+      <h2 style="font-size: 2rem; text-align:center; margin-bottom: 40px;">Writing as a Practice</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 28px 32px;">
+          <h3 style="font-size: 1.1rem; color: var(--accent); margin-bottom: 10px;">Write to think, not just to publish.</h3>
+          <p style="color: var(--text-secondary); line-height: 1.75;">The best articles begin as attempts to understand something. The writing process itself is where clarity emerges. We encourage posts that are curious, honest, and still figuring things out.</p>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 28px 32px;">
+          <h3 style="font-size: 1.1rem; color: var(--purple); margin-bottom: 10px;">Depth over frequency.</h3>
+          <p style="color: var(--text-secondary); line-height: 1.75;">One thoughtful post a month beats seven shallow ones. We want writing that rewards the reader's time — something they'll save, share, and re-read.</p>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 28px 32px;">
+          <h3 style="font-size: 1.1rem; color: var(--green); margin-bottom: 10px;">Quality of voice over quantity of words.</h3>
+          <p style="color: var(--text-secondary); line-height: 1.75;">A 400-word post with a genuine perspective outperforms a 2,000-word essay of filler. Write in your actual voice. Leave the corporate jargon at the door.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── CTA ───────────────────────────────────────────────── -->
+    <section style="margin-bottom: 100px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius-xl); padding: 60px 48px; text-align: center; max-width: 700px; margin: 0 auto; position: relative; overflow: hidden;">
+        <div style="position:absolute; inset:0; background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,212,255,0.07), transparent); pointer-events:none;"></div>
+        <div style="position: relative; z-index: 1;">
+          <div style="font-size: 3rem; margin-bottom: 16px;">🚀</div>
+          <h2 style="font-size: 2rem; margin-bottom: 16px;">Ready to Write?</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 32px; max-width: 460px; margin-left: auto; margin-right: auto;">
+            Registration is free. Create your account, set up your profile, and publish your first post today.
+          </p>
+          <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+            {% if current_user.is_authenticated %}
+              <a href="{{ url_for('create_post') }}" class="btn btn-primary btn-lg">Write a Post</a>
+              <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">View Dashboard</a>
+            {% else %}
+              <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create Free Account</a>
+              <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">Sign In</a>
+            {% endif %}
+          </div>
+          {% if not current_user.is_authenticated %}
+            <p style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted);">
+              Demo login: <code style="color: var(--accent);">admin</code> / <code style="color: var(--accent);">admin123</code>
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

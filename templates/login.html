@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:100px 20px 60px;">
+  <div class="form-wrap fade-in">
+
+    <div style="text-align:center; margin-bottom:32px;">
+      <div style="font-size:3rem; margin-bottom:12px;">✍</div>
+      <h1 class="form-title">Welcome Back</h1>
+      <p class="form-subtitle">Sign in to continue writing your story</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label" for="login-id">Username or Email</label>
+        <input type="text" class="form-control" id="login-id" name="identifier"
+               placeholder="Enter your username or email" required autofocus />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" class="form-control" id="login-password" name="password"
+               placeholder="Your password" required />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text-secondary); cursor:pointer;">
+          <input type="checkbox" name="remember" style="accent-color:var(--accent);" />
+          Remember me
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" id="login-btn">Sign In →</button>
+    </form>
+
+    <div class="form-divider" style="margin:24px 0;">
+      <span>Don't have an account?</span>
+    </div>
+
+    <a href="{{ url_for('register') }}" class="btn btn-outline w-100" style="justify-content:center;">
+      Create a Free Account
+    </a>
+
+  </div>
+</div>
+{% endblock %}

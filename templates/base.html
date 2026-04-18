@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{% block meta_description %}A personal blog sharing ideas, stories, and insights.{% endblock %}" />
+  <title>{% block title %}The Blog{% endblock %} | Personal Blog</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  <!-- Quill.js (only on editor pages) -->
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ██ Navbar ██████████████████████████████████████████████████ -->
+<nav class="navbar" id="main-navbar">
+  <a href="{{ url_for('index') }}" class="navbar-brand">✍ TheBlog</a>
+
+  <div class="nav-links" id="nav-links">
+    <a href="{{ url_for('index') }}"
+       class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+
+    <!-- Categories dropdown -->
+    <div class="nav-dropdown">
+      <button class="nav-link nav-dropdown-toggle">
+        Categories ▾
+      </button>
+      <div class="nav-dropdown-menu">
+        {% for cat in categories %}
+          <a href="{{ url_for('category', slug=cat.slug) }}"
+             class="nav-dropdown-item"
+             style="border-left: 2px solid {{ cat.color }};">
+            {{ cat.name }}
+            <span style="font-size:.75rem; color:var(--text-muted); margin-left:auto;">{{ cat.published_count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <a href="{{ url_for('about') }}"
+       class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About</a>
+
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('create_post') }}" class="nav-link">✏ Write</a>
+      <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('profile', username=current_user.username) }}" class="nav-link">@{{ current_user.username }}</a>
+      <a href="{{ url_for('logout') }}" class="nav-link">Sign Out</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="nav-link">Sign In</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a>
+    {% endif %}
+  </div>
+
+  <div class="nav-search">
+    <div class="search-input-wrap">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="nav-search-input" placeholder="Search posts…" autocomplete="off" aria-label="Search posts" />
+    </div>
+    <div class="search-dropdown" id="search-dropdown"></div>
+  </div>
+
+  <button class="nav-mobile-toggle" id="mobile-toggle" aria-label="Toggle menu">☰</button>
+</nav>
+
+<!-- ██ Flash Messages ██████████████████████████████████████████ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          <span class="flash-icon">
+            {% if category == 'success' %}✓{% elif category == 'error' %}✕{% elif category == 'warning' %}⚠{% else %}ℹ{% endif %}
+          </span>
+          <span class="flash-msg">{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ██ Main Content ████████████████████████████████████████████ -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ██ Footer ██████████████████████████████████████████████████ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">✍ TheBlog</div>
+        <p class="footer-tagline">A space for ideas, stories, and insights from curious minds around the world.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" title="Twitter">𝕏</a>
+          <a href="#" class="social-btn" title="LinkedIn">in</a>
+          <a href="#" class="social-btn" title="GitHub">⌥</a>
+          <a href="#" class="social-btn" title="RSS">⊕</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Explore</div>
+        <ul class="footer-col-links">
+          <li><a href="{{ url_for('index') }}">Home</a></li>
+          {% for cat in categories[:4] %}
+            <li><a href="{{ url_for('category', slug=cat.slug) }}">{{ cat.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Categories</div>
+        <ul class="footer-col-links">
+          {% for cat in categories[4:] %}
+            <li><a href="{{ url_for('category', slug=cat.slug) }}">{{ cat.name }}</a></li>
+          {% endfor %}
+          <li><a href="{{ url_for('search') }}">Search All</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Account</div>
+        <ul class="footer-col-links">
+          {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('create_post') }}">Write a Post</a></li>
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('profile', username=current_user.username) }}">My Profile</a></li>
+            <li><a href="{{ url_for('logout') }}">Sign Out</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}">Sign In</a></li>
+            <li><a href="{{ url_for('register') }}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© {{ now.year }} TheBlog. Built with ♥ using Python & Flask.</span>
+      <span class="footer-copy">Dark Mode Always 🌙</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ██ Scripts █████████████████████████████████████████████████ -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ██ Hero ████████████████████████████████████████████████████ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content fade-in">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Welcome to TheBlog
+    </div>
+    <h1 class="hero-title">
+      Share Your<br>
+      <span class="gradient-text" id="hero-typed">Ideas</span>
+    </h1>
+    <p class="hero-subtitle">
+      A beautifully crafted space to write, publish, and share your thoughts with the world.
+    </p>
+    <div class="hero-cta">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('create_post') }}" class="btn btn-primary btn-lg">✏ Write a Post</a>
+        <a href="#posts" class="btn btn-outline btn-lg">Explore Posts</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start Writing Free</a>
+        <a href="#posts" class="btn btn-outline btn-lg">Explore Posts</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- ██ Main Content ████████████████████████████████████████████ -->
+<div class="container" id="posts">
+
+  <!-- Featured Post -->
+  {% if featured %}
+  <section class="section" style="padding-top: 60px;">
+    <div class="section-header">
+      <div class="section-label">⭐ Featured</div>
+      <h2 class="section-title">Editor's Pick</h2>
+    </div>
+    <a href="{{ url_for('post_detail', slug=featured.slug) }}" class="featured-post" style="display:grid; text-decoration:none;">
+      <div class="featured-post-image">
+        {% if featured.cover_image %}
+          <img src="{{ featured.cover_image }}" alt="{{ featured.title }}" loading="lazy" />
+        {% else %}
+          <div class="featured-image-placeholder">
+            {% set icons = ['📖','🚀','💡','🌍','🎨','💻'] %}
+            {{ icons[loop.index0 % 6] if loop is defined else '📖' }}
+          </div>
+        {% endif %}
+        <span class="featured-badge">✦ Featured</span>
+      </div>
+      <div class="featured-post-content">
+        {% if featured.category %}
+          <div class="mb-0" style="margin-bottom:16px;">
+            <span class="category-badge" style="color:{{ featured.category.color }}; border-color:{{ featured.category.color }}20;">
+              {{ featured.category.name }}
+            </span>
+          </div>
+        {% endif %}
+        <h2>{{ featured.title }}</h2>
+        <p style="color:var(--text-secondary); font-size:.95rem; margin:12px 0 24px; line-height:1.7;">
+          {{ featured.excerpt or featured.content | striptags | truncate(200) }}
+        </p>
+        <div class="post-meta" style="margin-bottom:24px;">
+          <span class="post-meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+            {{ featured.author.username }}
+          </span>
+          <span class="post-meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ featured.created_at.strftime('%b %d, %Y') }}
+          </span>
+          <span class="post-meta-item">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            {{ featured.read_time }} min read
+          </span>
+          <span class="post-meta-item">
+            👁 {{ featured.views }} views
+          </span>
+        </div>
+        <span class="btn btn-primary" style="pointer-events:none;">Read Article →</span>
+      </div>
+    </a>
+  </section>
+  {% endif %}
+
+  <!-- Category Pills -->
+  <div class="category-pills">
+    <button class="category-pill active" data-filter="all">All Posts</button>
+    {% for cat in categories %}
+      <button class="category-pill" data-filter="{{ cat.slug }}"
+              style="--cat-color:{{ cat.color }}">
+        {{ cat.name }}
+        {% if cat.published_count > 0 %}
+          <span style="opacity:0.5;font-size:.75em;">({{ cat.published_count }})</span>
+        {% endif %}
+      </button>
+    {% endfor %}
+  </div>
+
+  <!-- Posts Grid -->
+  <section class="section" style="padding-top: 0;">
+    <div class="section-header">
+      <div class="section-label">📝 Latest</div>
+      <h2 class="section-title">Recent Posts</h2>
+    </div>
+
+    {% if posts.items %}
+      <div class="post-grid">
+        {% set emojis = ['📖','🚀','💡','🌍','🎨','💻','✨','🔥','🌟','🎯'] %}
+        {% for post in posts.items %}
+          {% if post.id != (featured.id if featured else None) %}
+          <article class="post-card" data-category="{{ post.category.slug if post.category else 'uncategorized' }}">
+            <div class="post-card-image">
+              {% if post.cover_image %}
+                <img src="{{ post.cover_image }}" alt="{{ post.title }}" loading="lazy" />
+              {% else %}
+                <div class="post-card-image-placeholder">{{ emojis[loop.index0 % emojis|length] }}</div>
+              {% endif %}
+              {% if post.category %}
+                <div style="position:absolute; top:12px; left:12px;">
+                  <span class="category-badge" style="color:{{ post.category.color }}; border-color:{{ post.category.color }}40; background:{{ post.category.color }}10;">
+                    {{ post.category.name }}
+                  </span>
+                </div>
+              {% endif %}
+            </div>
+            <div class="post-card-body">
+              <h3 class="post-card-title">
+                <a href="{{ url_for('post_detail', slug=post.slug) }}">{{ post.title }}</a>
+              </h3>
+              <p class="post-card-excerpt">
+                {{ post.excerpt or (post.content | striptags | truncate(140)) }}
+              </p>
+              <div class="post-meta">
+                <span class="post-meta-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+                  {{ post.author.username }}
+                </span>
+                <span class="post-meta-item">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {{ post.read_time }} min
+                </span>
+                <span class="post-meta-item">👁 {{ post.views }}</span>
+                <span class="post-meta-item">💬 {{ post.comment_count }}</span>
+              </div>
+            </div>
+          </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if posts.pages > 1 %}
+        <div class="pagination">
+          {% if posts.has_prev %}
+            <a href="?page={{ posts.prev_num }}" class="page-btn">‹</a>
+          {% else %}
+            <span class="page-btn disabled">‹</span>
+          {% endif %}
+
+          {% for p in posts.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+              <a href="?page={{ p }}" class="page-btn {% if p == posts.page %}active{% endif %}">{{ p }}</a>
+            {% else %}
+              <span class="page-btn disabled">…</span>
+            {% endif %}
+          {% endfor %}
+
+          {% if posts.has_next %}
+            <a href="?page={{ posts.next_num }}" class="page-btn">›</a>
+          {% else %}
+            <span class="page-btn disabled">›</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">✍</div>
+        <h3>No posts yet</h3>
+        <p>Be the first one to share something amazing!</p>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('create_post') }}" class="btn btn-primary" style="margin-top:20px;">Write a Post</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-primary" style="margin-top:20px;">Register &amp; Write</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Edit — {{ post.title }}{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<div class="editor-page">
+  <div class="editor-wrap container">
+    <div class="editor-topbar">
+      <h1>✏ Edit Post</h1>
+      <div class="editor-actions">
+        <span id="word-count" style="font-size:.8rem; color:var(--text-muted); align-self:center;">0 words</span>
+        <a href="{{ url_for('post_detail', slug=post.slug) if post.status == 'published' else url_for('dashboard') }}"
+           class="btn btn-ghost btn-sm">Cancel</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="save-draft-btn">Save as Draft</button>
+        <button type="button" class="btn btn-primary" id="publish-btn">Update &amp; Publish →</button>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_post', slug=post.slug) }}" id="post-form">
+      <input type="text" class="title-input" name="title" id="post-title"
+             value="{{ post.title }}" placeholder="Post title…" required autocomplete="off" />
+
+      <div class="editor-settings">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="category-select">Category</label>
+          <select class="form-control" name="category_id" id="category-select">
+            <option value="">— Select a category —</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if post.category and post.category.id == cat.id %}selected{% endif %}>
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="cover-image">Cover Image URL</label>
+          <input type="url" class="form-control" name="cover_image" id="cover-image"
+                 value="{{ post.cover_image }}" placeholder="https://example.com/image.jpg" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="excerpt">Excerpt</label>
+        <textarea class="form-control" name="excerpt" id="excerpt" rows="2"
+                  placeholder="A short summary of your post…">{{ post.excerpt }}</textarea>
+      </div>
+
+      <div class="quill-container">
+        <div id="quill-editor" style="min-height:400px;"></div>
+      </div>
+      <input type="hidden" name="content" id="content-hidden" />
+      <input type="hidden" name="status" id="status-hidden" value="{{ post.status }}" />
+      <button type="submit" id="form-submit" style="display:none;">Submit</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+<script>
+  window.addEventListener('load', function() {
+    try {
+      var quill = new Quill('#quill-editor', {
+        theme: 'snow',
+        modules: {
+          toolbar: [
+            [{ header: [2, 3, 4, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ color: [] }, { background: [] }],
+            ['blockquote', 'code-block'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            [{ indent: '-1' }, { indent: '+1' }],
+            ['link', 'image'],
+            ['clean'],
+          ],
+        },
+      });
+
+      // Load existing content
+      quill.root.innerHTML = {{ post.content | tojson | safe }};
+
+      var wordCountEl = document.getElementById('word-count');
+      function updateWordCount() {
+        var text = quill.getText().trim();
+        var words = text ? text.split(/\s+/).length : 0;
+        if (wordCountEl) wordCountEl.textContent = words + ' word' + (words !== 1 ? 's' : '');
+      }
+      updateWordCount();
+      quill.on('text-change', updateWordCount);
+
+      function submitForm(status) {
+        document.getElementById('content-hidden').value = quill.root.innerHTML;
+        document.getElementById('status-hidden').value = status;
+        document.getElementById('form-submit').click();
+      }
+
+      document.getElementById('save-draft-btn').addEventListener('click', function() { submitForm('draft'); });
+      document.getElementById('publish-btn').addEventListener('click', function() { submitForm('published'); });
+
+    } catch(err) {
+      console.error('Quill init failed:', err);
+      // Fallback: show a textarea with existing content
+      var container = document.getElementById('quill-editor');
+      if (container) {
+        var ta = document.createElement('textarea');
+        ta.style.cssText = 'width:100%;min-height:400px;padding:20px;background:transparent;color:var(--text-primary);border:none;outline:none;font-size:1rem;resize:vertical;font-family:Inter,sans-serif;';
+        ta.value = {{ post.content | tojson | safe }}.replace(/<[^>]+>/g, '');
+        container.parentNode.replaceChild(ta, container);
+
+        document.getElementById('save-draft-btn').addEventListener('click', function() {
+          document.getElementById('content-hidden').value = '<p>' + ta.value.replace(/\n/g,'</p><p>') + '</p>';
+          document.getElementById('status-hidden').value = 'draft';
+          document.getElementById('form-submit').click();
+        });
+        document.getElementById('publish-btn').addEventListener('click', function() {
+          document.getElementById('content-hidden').value = '<p>' + ta.value.replace(/\n/g,'</p><p>') + '</p>';
+          document.getElementById('status-hidden').value = 'published';
+          document.getElementById('form-submit').click();
+        });
+      }
+    }
+  });
+</script>
+{% endblock %}
